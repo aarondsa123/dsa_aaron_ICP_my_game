@@ -52,6 +52,7 @@ class Game:
         self.clock = pg.time.Clock()
         self.high_score = 0
         self.score = 0
+        self.level = 'level1.txt'
 
     def load_data(self, map):
         self.game_dir = path.dirname(__file__)
@@ -79,7 +80,7 @@ class Game:
 
     
     def new(self):
-        self.load_data('level1.txt')
+        self.load_data(self.level)
         print(self.map.data)
         self.all_sprites = pg.sprite.Group()
         self.all_walls = pg.sprite.Group()
@@ -134,8 +135,13 @@ class Game:
         text_rect.midtop = (x,y)
         self.screen.blit(text_surface, text_rect)
 
+    #used claude opus 5.5 to figure out how to move to new tilemap when player reaches 25 coins
     def update(self):
         self.all_sprites.update()
+        # go to level 2 when the player has 25 coins
+        if self.player.coins >= 25 and self.level == 'level1.txt':
+            self.level = 'level2.txt'
+            self.playing = False
     # creates an output for the screen color
     def draw(self):
         # this order matters: the first things are on the bottom because they are the first to be drawn
