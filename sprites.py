@@ -48,10 +48,10 @@ class Player(Sprite):
         self.groups = game.all_sprites
         Sprite.__init__(self, self.groups)
         self.game = game
-        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "sprite_sheet.png"))
+        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "player.png"))
         self.load_images()
         self.image = pg.Surface((TILESIZE, TILESIZE))
-        self.image = self.spritesheet.get_image(64,0,TILESIZE, TILESIZE)
+        self.image = self.spritesheet.get_image(0,0,TILESIZE, TILESIZE)
         self.image.set_colorkey(BLACK)
         # self.image.fill(WHITE)
         self.rect = self.image.get_rect()
@@ -81,32 +81,38 @@ class Player(Sprite):
             self.acc.x = PLAYER_ACC
         if keys[pg.K_UP] or keys[pg.K_w]:
             self.acc.y = -PLAYER_ACC
+        #claude opus 5.5 medium prompt: why does my player glitch when i go diagonally up?
         if keys[pg.K_DOWN] or keys[pg.K_s]:
             self.acc.y = PLAYER_ACC
         if keys[pg.K_SPACE]:
             self.jump()
 
+    #used claude opus 5.5 to help figure out where my bug was before 
+    #changing animate as well as helping me write this block below
     def animate(self):
         # use the time element to get now
         now = pg.time.get_ticks()
-        if self.dir == "none":
-            if now - self.last_update > 100:
-                self.last_update = now
-                self.current_frame = (self.current_frame + 1) % len(self.idle_frames)
-                bottom = self.rect.bottom
-                self.image = self.idle_frames[self.current_frame]
-                self.image.set_colorkey(BLACK)
-                self.rect = self.image.get_rect()
-                self.rect.bottom = bottom
-        elif self.dir == "right":
-            pass
+        if now - self.last_update > 150:
+            self.last_update = now
+            # use running frames if moving left or right, otherwise standing frame
+            if self.vel.x != 0:
+                frames = self.run_frames
+            else:
+                frames = self.idle_frames
+            self.current_frame = (self.current_frame + 1) % len(frames)
+            bottom = self.rect.bottom
+            self.image = frames[self.current_frame]
+            self.image.set_colorkey(BLACK)
+            self.rect = self.image.get_rect()
+            self.rect.bottom = bottom
 #    goes through multiple pictures of sprite 
    
     def load_images(self):
-                self.idle_frames = [self.spritesheet.get_image(64,0,TILESIZE, TILESIZE),
-                            ]
-                self.run_frames = [self.spritesheet.get_image(64,0,TILESIZE, TILESIZE),
-                            ]
+        # standing still: just frame 1
+        self.idle_frames = [self.spritesheet.get_image(0,0,TILESIZE, TILESIZE)]
+        # running: frame 1 and frame 2
+        self.run_frames = [self.spritesheet.get_image(0,0,TILESIZE, TILESIZE),
+                           self.spritesheet.get_image(32,0,TILESIZE, TILESIZE)]
 
     def jump(self):
         # jump only if standing on a platform
@@ -146,6 +152,7 @@ class Player(Sprite):
                 p = Particle(self.game, hits[0].pos.x, hits[0].pos.y)
             self.coins += 1
             self.game.score += 1
+            #claude opus 5.5 medium prompt: i want a random respawn for my coins across the tile map but i dont know how to format it 
             # respawns coin in a random place after player gets one
             # map itself is 32 tiles wide (0-31) and 24 tall (0-23)
             # 1-30 and 1-22 keep the coin inside the border
@@ -153,6 +160,7 @@ class Player(Sprite):
               # if a mob touches the player, reset the score to 0
         if pg.sprite.spritecollide(self, self.game.all_mobs, False):
             self.game.score = 0
+        #claude opus 5.5 medium prompt: mobs are pushing player out of map where is this going wrong(pasted in self update)
         # makes player not go through mobs
         # move the player's hit box with its horizontal position
         self.hit_rect.centerx = self.pos.x
@@ -175,8 +183,8 @@ class Wall(Sprite):
         self.groups = game.all_sprites, game.all_walls
         Sprite.__init__(self, self.groups)
         self.game = game
-        self.image = pg.Surface((TILESIZE, TILESIZE))
-        self.image.fill(WHITE)
+        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "sprite_sheet.png"))
+        self.image = self.spritesheet.get_image(32,0,TILESIZE, TILESIZE)
         self.rect = self.image.get_rect()
         self.vx, self.vy = 0,0
         self.x = x*TILESIZE
@@ -215,6 +223,7 @@ class Coin(Sprite):
         self.game = game
         self.spritesheet = Spritesheet(path.join(self.game.img_dir, "sprite_sheet.png"))
         self.load_images()
+        # self.image = pg.Surface((TILESIZE, TILESIZE))
         # self.image = pg.Surface((TILESIZE, TILESIZE))
         self.image = self.spritesheet.get_image(0,0,TILESIZE, TILESIZE)
         # self.image.fill(RED)
@@ -258,11 +267,10 @@ class Mob(Sprite):
         self.groups = game.all_sprites, game.all_mobs
         Sprite.__init__(self, self.groups)
         self.game = game
-        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "sprite_sheet.png"))
+        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "mob.png"))
         self.load_images()
-        self.image = pg.Surface((TILESIZE, TILESIZE))
-        self.image = self.spritesheet.get_image(32,0,TILESIZE, TILESIZE)
-        # self.image.fill(RED)
+        self.image = self.spritesheet.get_image(0,0,TILESIZE, TILESIZE)
+        self.image.set_colorkey(BLACK)
         self.rect = self.image.get_rect()
         self.speed = 100
         self.vel = vec(0,0)
@@ -279,9 +287,9 @@ class Mob(Sprite):
         self.hit_rect = MOB_HIT_RECT.copy()
         print("mob initialized")
     def load_images(self):
-                self.idle_frames = [self.spritesheet.get_image(32,0,TILESIZE, TILESIZE),
+                self.idle_frames = [self.spritesheet.get_image(0,0,TILESIZE, TILESIZE),
                         ]
-                self.run_frames = [self.spritesheet.get_image(32,0,TILESIZE, TILESIZE),
+                self.run_frames = [self.spritesheet.get_image(0,0,TILESIZE, TILESIZE),
                        ]
 
     def animate(self):
