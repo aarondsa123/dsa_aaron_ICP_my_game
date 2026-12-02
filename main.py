@@ -39,6 +39,8 @@ Need to add images from piskel for player mob and wall
 '''
 
 "Input (events)"
+
+NEXT_LEVEL_COIN = 25
 class Game:
     #initate the game, charactars, etc.
     def __init__(self):
@@ -139,12 +141,11 @@ class Game:
     def update(self):
         self.all_sprites.update()
         # go to level 2 when the player has 25 coins
-        if self.player.coins >= 25 and self.level == 'level1.txt':
+        if self.player.coins >= NEXT_LEVEL_COIN and self.level == 'level1.txt':
             self.level = 'level2.txt'
             self.playing = False
     # creates an output for the screen color
     def draw(self):
-        # this order matters: the first things are on the bottom because they are the first to be drawn
         # the last lines in this method are drawn on top or last
         self.screen.fill(BGCOLOR)
         self.all_sprites.draw(self.screen)

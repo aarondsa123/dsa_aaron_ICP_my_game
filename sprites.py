@@ -157,6 +157,11 @@ class Player(Sprite):
             # map itself is 32 tiles wide (0-31) and 24 tall (0-23)
             # 1-30 and 1-22 keep the coin inside the border
             Coin(self.game, randint(1, 30), randint(1, 22))
+                        # 1 in 10 chance to spawn a wall down the whole column of the coin for 5 seconds
+            if randint(1, 10) == 1:
+                col = int(hits[0].pos.x // TILESIZE)
+                for row in range(1, 23):
+                    TempWall(self.game, col, row)
               # if a mob touches the player, reset the score to 0
         if pg.sprite.spritecollide(self, self.game.all_mobs, False):
             self.game.score = 0
@@ -178,6 +183,8 @@ class Player(Sprite):
         # line up the player's picture with its hit box
         self.rect.center = self.hit_rect.center
 
+        
+
 class Wall(Sprite):
     def __init__(self, game, x, y):
         self.groups = game.all_sprites, game.all_walls
@@ -192,13 +199,41 @@ class Wall(Sprite):
         self.rect.x = self.x
         self.rect.y = self.y
 
+#used claude opus 5.5 to create the blnking walls to alert player where to move
+class TempWall(Wall):
+    # blinks for 2 seconds, then is a wall for 5 seconds
+    def __init__(self, game, x, y):
+        Wall.__init__(self, game, x, y)
+        self.wall_image = self.image
+        self.image = pg.image.load(path.join(game.img_dir, "warning.png"))
+        self.remove(game.all_walls)
+        self.start = pg.time.get_ticks()
+
+    def update(self):
+        age = pg.time.get_ticks() - self.start
+        if age > 7000:
+            self.kill()
+        elif age > 2000:
+            self.image = self.wall_image
+            self.add(self.game.all_walls)
+        else:
+            self.image.set_alpha(255 if age // 200 % 2 == 0 else 0)
+
+    def update(self):
+        age = pg.time.get_ticks() - self.start
+        if age > 7000:
+            self.kill()
+        elif age > 2000:
+            self.image = self.wall_image
+            self.add(self.game.all_walls)
+
 class Particle(Sprite):
     def __init__(self, game, x, y):
         self.groups = game.all_sprites, game.all_particles
         Sprite.__init__(self, self.groups)
         self.game = game
         self.image = pg.Surface((TILESIZE/8, TILESIZE/8))
-        self.image.fill(WHITE)
+        self.image.fill(RED)
         self.rect = self.image.get_rect()
         self.vel = vec(randint(-180,180),randint(-180,180))
         self.pos = vec(x,y)
