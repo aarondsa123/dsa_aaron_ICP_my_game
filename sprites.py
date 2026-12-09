@@ -43,6 +43,7 @@ def collide_with_walls(sprite, group, dir):
     
     
 
+TEMP_WALL_CHANCE = 10
 class Player(Sprite):
     def __init__(self, game, x, y):
         self.groups = game.all_sprites
@@ -68,13 +69,15 @@ class Player(Sprite):
         self.jumping = False
         print('player instantiated')
         print(self.pos)
-        
+
+        self.direction = -1
 
     def get_keys(self):
         # self.vel = vec(0,0)
         self.dir = "none"
         keys = pg.key.get_pressed()
         if keys[pg.K_LEFT] or keys[pg.K_a]:
+            self.dir = "left"
             self.acc.x = -PLAYER_ACC
         if keys[pg.K_RIGHT] or keys[pg.K_d]:
             self.dir = "right"
@@ -84,29 +87,69 @@ class Player(Sprite):
         #claude opus 5.5 medium prompt: why does my player glitch when i go diagonally up?
         if keys[pg.K_DOWN] or keys[pg.K_s]:
             self.acc.y = PLAYER_ACC
-        if keys[pg.K_SPACE]:
-            self.jump()
+        # if keys[pg.K_SPACE]:
+        #     self.jump()
 
     #used claude opus 5.5 to help figure out where my bug was before 
     #changing animate as well as helping me write this block below
     def animate(self):
         # use the time element to get now
+        # now = pg.time.get_ticks()
+        # if now - self.last_update > 150:
+        #     self.last_update = now
+        #     # use running frames if moving left or right, otherwise standing frame
+        #     if self.vel.x != 0:
+        #         frames = self.run_frames
+        #     else:
+        #         frames = self.idle_frames
+        #     self.current_frame = (self.current_frame + 1) % len(frames)
+        #     bottom = self.rect.bottom
+        #     self.image = frames[self.current_frame]
+        #     self.image.set_colorkey(BLACK)
+        #     self.rect = self.image.get_rect()
+        #     self.rect.bottom = bottom
+
+        
+        for frame in self.idle_frames + self.run_frames:
+            frame.set_colorkey(BLACK)
         now = pg.time.get_ticks()
-        if now - self.last_update > 150:
-            self.last_update = now
-            # use running frames if moving left or right, otherwise standing frame
-            if self.vel.x != 0:
-                frames = self.run_frames
-            else:
-                frames = self.idle_frames
-            self.current_frame = (self.current_frame + 1) % len(frames)
-            bottom = self.rect.bottom
-            self.image = frames[self.current_frame]
-            self.image.set_colorkey(BLACK)
-            self.rect = self.image.get_rect()
-            self.rect.bottom = bottom
+        if self.dir == "none":
+            if now - self.last_update > 100:
+                self.last_update = now
+                self.current_frame = (self.current_frame + 1) % len(self.idle_frames)
+                bottom = self.rect.bottom
+                self.image = self.idle_frames[self.current_frame]
+                self.rect = self.image.get_rect()
+                self.rect.bottom = bottom
+                if now - self.last_update > 150:
+                    if self.direction == 1:
+                     self.image = pg.transform.flip(self.image, True, False)
+        elif self.dir == "left":
+            if now - self.last_update > 1:
+                self.last_update = now
+                self.current_frame = (self.current_frame + 1) % len(self.run_frames)
+                bottom = self.rect.bottom
+            if now - self.last_update > 150:
+                self.image = self.run_frames[self.current_frame]
+                self.rect = self.image.get_rect()
+                self.rect.bottom = bottom
+                self.direction = -1
+        elif self.dir == "right":
+            if now - self.last_update > 1:
+                self.last_update = now
+                self.current_frame = (self.current_frame + 1) % len(self.run_frames)
+                bottom = self.rect.bottom
+                self.image = self.run_frames[self.current_frame]
+                self.rect = self.image.get_rect()
+                self.rect.bottom = bottom
+                new_image = pg.transform.flip(self.image, True, False)
+                self.image = new_image
+                self.direction = 1
+
+
 #    goes through multiple pictures of sprite 
    
+    
     def load_images(self):
         # standing still: just frame 1
         self.idle_frames = [self.spritesheet.get_image(0,0,TILESIZE, TILESIZE)]
@@ -158,7 +201,7 @@ class Player(Sprite):
             # 1-30 and 1-22 keep the coin inside the border
             Coin(self.game, randint(1, 30), randint(1, 22))
                         # 1 in 10 chance to spawn a wall down the whole column of the coin for 5 seconds
-            if randint(1, 10) == 1:
+            if randint(1, TEMP_WALL_CHANCE) == 1:
                 col = int(hits[0].pos.x // TILESIZE)
                 for row in range(1, 23):
                     TempWall(self.game, col, row)
@@ -208,24 +251,19 @@ class TempWall(Wall):
         self.image = pg.image.load(path.join(game.img_dir, "warning.png"))
         self.remove(game.all_walls)
         self.start = pg.time.get_ticks()
+    
 
     def update(self):
-        age = pg.time.get_ticks() - self.start
-        if age > 7000:
+        temp_wall_time = pg.time.get_ticks() - self.start
+        if temp_wall_time > 7000:
             self.kill()
-        elif age > 2000:
+        elif temp_wall_time > 2000:
             self.image = self.wall_image
             self.add(self.game.all_walls)
+#For the first 2 seconds it turns the warning picture on and off every 200 milliseconds
         else:
-            self.image.set_alpha(255 if age // 200 % 2 == 0 else 0)
-
-    def update(self):
-        age = pg.time.get_ticks() - self.start
-        if age > 7000:
-            self.kill()
-        elif age > 2000:
-            self.image = self.wall_image
-            self.add(self.game.all_walls)
+            self.image.set_alpha(255 if temp_wall_time // 200 % 2 == 0 else 0)
+        
 
 class Particle(Sprite):
     def __init__(self, game, x, y):

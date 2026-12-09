@@ -1,6 +1,6 @@
 import pygame as pg
 
-BGCOLOR = (88, 88, 68)
+BGCOLOR = (144, 47, 55)
 WIDTH = 1024
 HEIGHT = 768
 TITLE = "Best game ever!"
