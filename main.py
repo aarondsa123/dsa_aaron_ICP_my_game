@@ -40,7 +40,7 @@ Need to add images from piskel for player mob and wall
 
 "Input (events)"
 
-NEXT_LEVEL_COIN = 2
+NEXT_LEVEL_COIN = 15
 class Game:
     #initate the game, charactars, etc.
     def __init__(self):
@@ -83,6 +83,7 @@ class Game:
     
     def new(self):
         self.dead = False
+        self.slow_end = 0.1
         self.load_data(self.level)
         print(self.map.data)
         self.all_sprites = pg.sprite.Group()

@@ -213,6 +213,8 @@ class Player(Sprite):
                 p = Particle(self.game, hits[0].pos.x, hits[0].pos.y)
             self.coins += 1
             self.game.score += 1
+            if randint(1, 2) == 1:
+                self.game.slow_end = pg.time.get_ticks() + 3000
                 #claude opus 5.5 medium prompt: i want a random respawn for my coins across the tile map but i dont know how to format it 
                 # respawns coin in a random place after player gets one
                     # map itself is 32 tiles wide (0-31) and 24 tall (0-23)
@@ -405,6 +407,8 @@ class Mob(Sprite):
     def update(self):
         self.animate()
         self.chase(self.game.player)
+        if pg.time.get_ticks() < self.game.slow_end:
+            self.vel *= 0.2
         self.rect.center = self.pos
         self.pos += self.vel * self.game.dt
         # keep mobs 5 pixels apart
