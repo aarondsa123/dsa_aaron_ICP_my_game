@@ -43,7 +43,7 @@ def collide_with_walls(sprite, group, dir):
     
     
 
-TEMP_WALL_CHANCE = 10
+TEMP_WALL_CHANCE = 7
 class Player(Sprite):
     def __init__(self, game, x, y):
         self.groups = game.all_sprites
@@ -189,25 +189,7 @@ class Player(Sprite):
         self.pos += self.vel + 0.5 * self.acc
         # self.pos += self.vel * self.game.dt + 0.5 * self.acc
         # self.pos += self.vel * self.game.dt
-        hits = pg.sprite.spritecollide(self, self.game.all_coins, True)
-        if hits:
-            for i in range(25):
-                p = Particle(self.game, hits[0].pos.x, hits[0].pos.y)
-            self.coins += 1
-            self.game.score += 1
-            #claude opus 5.5 medium prompt: i want a random respawn for my coins across the tile map but i dont know how to format it 
-            # respawns coin in a random place after player gets one
-            # map itself is 32 tiles wide (0-31) and 24 tall (0-23)
-            # 1-30 and 1-22 keep the coin inside the border
-            Coin(self.game, randint(1, 30), randint(1, 22))
-                        # 1 in 10 chance to spawn a wall down the whole column of the coin for 5 seconds
-            if randint(1, TEMP_WALL_CHANCE) == 1:
-                col = int(hits[0].pos.x // TILESIZE)
-                for row in range(1, 23):
-                    TempWall(self.game, col, row)
-              # if a mob touches the player, reset the score to 0
-        if pg.sprite.spritecollide(self, self.game.all_mobs, False):
-            self.game.score = 0
+       
         #claude opus 5.5 medium prompt: mobs are pushing player out of map where is this going wrong(pasted in self update)
         # makes player not go through mobs
         # move the player's hit box with its horizontal position
@@ -225,6 +207,29 @@ class Player(Sprite):
             self.jumping = False
         # line up the player's picture with its hit box
         self.rect.center = self.hit_rect.center
+        hits = pg.sprite.spritecollide(self, self.game.all_coins, True)
+        if hits:
+            for i in range(25):
+                p = Particle(self.game, hits[0].pos.x, hits[0].pos.y)
+            self.coins += 1
+            self.game.score += 1
+                #claude opus 5.5 medium prompt: i want a random respawn for my coins across the tile map but i dont know how to format it 
+                # respawns coin in a random place after player gets one
+                    # map itself is 32 tiles wide (0-31) and 24 tall (0-23)
+                    # 1-30 and 1-22 keep the coin inside the border
+            Coin(self.game, randint(1, 30), randint(1, 22))
+                    # 1 in 10 chance to spawn a wall down the whole column of the coin for 5 seconds
+            if randint(1, TEMP_WALL_CHANCE) == 1:
+                col = int(hits[0].pos.x // TILESIZE)
+                for row in range(1, 23):
+                    TempWall(self.game, col, row)
+                      # if a mob touches the player, reset the score to 0
+#death screen
+        if pg.sprite.spritecollide(self, self.game.all_mobs, False):
+            self.game.score = 0
+            self.coins = 0
+            self.game.dead = True
+            self.game.playing = False
 
         
 
@@ -255,7 +260,7 @@ class TempWall(Wall):
 
     def update(self):
         temp_wall_time = pg.time.get_ticks() - self.start
-        if temp_wall_time > 7000:
+        if temp_wall_time > 5000:
             self.kill()
         elif temp_wall_time > 2000:
             self.image = self.wall_image

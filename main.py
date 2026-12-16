@@ -40,7 +40,7 @@ Need to add images from piskel for player mob and wall
 
 "Input (events)"
 
-NEXT_LEVEL_COIN = 25
+NEXT_LEVEL_COIN = 2
 class Game:
     #initate the game, charactars, etc.
     def __init__(self):
@@ -82,6 +82,7 @@ class Game:
 
     
     def new(self):
+        self.dead = False
         self.load_data(self.level)
         print(self.map.data)
         self.all_sprites = pg.sprite.Group()
@@ -91,7 +92,7 @@ class Game:
         self.all_particles = pg.sprite.Group()
 
 
-
+#assigns sprite names to letters in level texts
         for row, tiles in enumerate(self.map.data):
             for col, tile, in enumerate(tiles):
                 if tile == '1':
@@ -114,6 +115,7 @@ class Game:
 
     def run(self):
         self.playing = True
+        self.clock.tick()
         while self.playing:
             self.dt = self.clock.tick(FPS) / 1000
             self.events()
@@ -137,12 +139,31 @@ class Game:
         text_rect.midtop = (x,y)
         self.screen.blit(text_surface, text_rect)
 
+    #used claude opus for while loop and pg.display.flip meaning
+    def show_death_screen(self):
+        self.screen.fill(BLACK)
+        self.draw_text("GAME OVER", 48, RED, WIDTH/2, HEIGHT/3)
+        pg.display.flip()
+        start = pg.time.get_ticks()
+        while pg.time.get_ticks() - start < 2000:
+            for event in pg.event.get():
+                if event.type == pg.QUIT:
+                    self.running = False
+                    return
+
     #used claude opus 5.5 to figure out how to move to new tilemap when player reaches 25 coins
     def update(self):
         self.all_sprites.update()
         # go to level 2 when the player has 25 coins
-        if self.player.coins >= NEXT_LEVEL_COIN and self.level == 'level1.txt':
-            self.level = 'level2.txt'
+        if self.player.coins >= NEXT_LEVEL_COIN:
+            if self.level == 'level1.txt':
+                self.level = 'level2.txt'
+            elif self.level == 'level2.txt':
+                self.level = 'level3.txt'
+            elif self.level == 'level3.txt':
+                self.level = 'level4.txt'
+            elif self.level == 'level4.txt':
+                self.level = 'level1.txt'
             self.playing = False
     # creates an output for the screen color
     def draw(self):
@@ -166,6 +187,8 @@ if __name__ == "__main__":
 while g.running:
     g.new()
     g.run()
+    if g.dead:
+        g.show_death_screen()
 
 
 
