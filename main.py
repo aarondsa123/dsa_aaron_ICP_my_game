@@ -82,7 +82,7 @@ class Game:
     
 
 
-    
+# starts a new level by reseting evething
     def new(self):
         self.dead = False
         self.slow_end = 0.1
@@ -159,6 +159,7 @@ class Game:
     def update(self):
         self.all_sprites.update()
         # go to level 2 when the player has 25 coins
+        #loops back to first level when after 4
         if self.player.coins >= NEXT_LEVEL_COIN:
             if self.level == 'level1.txt':
                 self.level = 'level2.txt'
@@ -171,7 +172,7 @@ class Game:
             self.playing = False
     # creates an output for the screen color
     def draw(self):
-        # the last lines in this method are drawn on top or last
+        # the last lines in this method are drawn on top of everythign else before it
         self.screen.fill(BGCOLOR)
         self.all_sprites.draw(self.screen)
         self.draw_text(f"Frames per second:{floor(1/self.dt)}", 24, WHITE, WIDTH/2, HEIGHT/4)
