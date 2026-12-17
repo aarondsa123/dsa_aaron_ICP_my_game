@@ -62,6 +62,7 @@ class Game:
         self.img_dir = path.join(self.game_dir, 'images')
         # sound handling
         self.snd_dir = path.join(self.game_dir, 'audio')
+        self.death_snd = pg.mixer.Sound(path.join(self.snd_dir, "death.wav"))
         #self.pickup_snd = pg.mixer.Sound(path.join(self.snd_dir, "fevereddream"))
         self.map = Map(path.join(self.game_dir, map))
         try:
@@ -78,6 +79,7 @@ class Game:
             except:
                 # self.high_score = 0
                 print("high score not read...")
+    
 
 
     
@@ -142,6 +144,7 @@ class Game:
 
     #used claude opus for while loop and pg.display.flip meaning
     def show_death_screen(self):
+        self.death_snd.play()
         self.screen.fill(BLACK)
         self.draw_text("GAME OVER", 48, RED, WIDTH/2, HEIGHT/3)
         pg.display.flip()

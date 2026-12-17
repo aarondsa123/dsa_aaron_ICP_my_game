@@ -408,7 +408,7 @@ class Mob(Sprite):
         self.animate()
         self.chase(self.game.player)
         if pg.time.get_ticks() < self.game.slow_end:
-            self.vel *= 0.2
+            self.vel *= 0.5
         self.rect.center = self.pos
         self.pos += self.vel * self.game.dt
         # keep mobs 5 pixels apart
